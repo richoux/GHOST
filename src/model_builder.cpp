@@ -52,6 +52,11 @@ Model ModelBuilder::build_model()
 
 	declare_variables();
 
+	// 'domains' may have been reallocated while variables were created (in parallel runs or using the complete solver).
+	// Re-seat each variable's pointer to its domain now that all domains exist.
+	for( auto& variable : variables )
+		variable._domain = &domains[ _domain_of_variable[ variable._id ] ];
+	
 	// Set the id of each variable object to be their index in the _variables vector
 	for( int variable_id = 0 ; variable_id < static_cast<int>( variables.size() ) ; ++variable_id )
 		if( variables[ variable_id ]._name.empty() )
