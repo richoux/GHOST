@@ -69,7 +69,9 @@ int ValueHeuristicAdaptiveSearch::select_value( int variable_to_change,
 		return variable_to_change;
 
 	// if we deal with an optimization problem, find the value minimizing to objective function
-	if( data.is_optimization )
+	// _variables_position.contains: the objective cost cannot depend on a variable outside the objective's scope
+	if( data.is_optimization
+	    && model.objective->_variables_position.contains( variable_to_change ) )
 	{
 		if( model.permutation_problem )
 			return static_cast<int>( model.objective->heuristic_value_permutation( variable_to_change, candidate_values, rng ) );

@@ -107,7 +107,11 @@ namespace ghost
 		Objective( const std::vector<int>& variables_index, bool is_maximization, const std::string& name );
 		Objective( const std::vector<Variable>& variables, bool is_maximization, const std::string& name );
 
-		inline void update( int index, int new_value ) { conditional_update_data_structures( _variables, _variables_position[ index ], new_value ); }
+		inline void update( int index, int new_value )
+		{
+			if( _variables_position.contains( index ) )
+				conditional_update_data_structures( _variables, _variables_position[ index ], new_value );
+		}
 
 		// Call required_cost() on Objective::_variables after making sure the cost does not give a nan, rise an exception otherwise.
 		double cost() const;
