@@ -589,6 +589,7 @@ namespace ghost
 
 				int thread_number = 0;
 				int winning_thread = 0;
+				bool has_winner = false;
 				bool end_of_computation = false;
 				int number_timeouts = 0;
 
@@ -606,8 +607,9 @@ namespace ghost
 								if( units_future.at( thread_number ).get() ) // equivalent to if( units.at( thread_number ).best_sat_error == 0.0 )
 								{
 									solution_found = true;
-									if( _best_opt_cost > units.at( thread_number ).data.best_opt_cost )
+									if( !has_winner && _best_opt_cost > units.at( thread_number ).data.best_opt_cost )
 									{
+										has_winner = true;
 										_best_opt_cost = units.at( thread_number ).data.best_opt_cost;
 										winning_thread = thread_number;
 									}

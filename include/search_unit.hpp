@@ -1030,18 +1030,18 @@ namespace ghost
 					                final_solution.begin(),
 					                [&](auto& var){ return var.get_value(); } );
 				}
-				else
-					if( data.is_optimization && data.current_sat_error == 0.0 && data.best_opt_cost > data.current_opt_cost )
-					{
+
+				if( data.is_optimization && data.current_sat_error == 0.0 && data.best_opt_cost > data.current_opt_cost )
+				{
 #if defined GHOST_TRACE
-						COUT << "Best objective function value so far. Before: " << data.best_opt_cost << ", now: " << data.current_opt_cost << "\n";
+					COUT << "Best objective function value so far. Before: " << data.best_opt_cost << ", now: " << data.current_opt_cost << "\n";
 #endif
-						data.best_opt_cost = data.current_opt_cost;
-						std::transform( model.variables.begin(),
-						                model.variables.end(),
-						                final_solution.begin(),
-						                [&](auto& var){ return var.get_value(); } );
-					}
+					data.best_opt_cost = data.current_opt_cost;
+					std::transform( model.variables.begin(),
+					                model.variables.end(),
+					                final_solution.begin(),
+					                [&](auto& var){ return var.get_value(); } );
+				}
 
 				elapsed_time = std::chrono::steady_clock::now() - start;
 				continue;				
@@ -1180,23 +1180,24 @@ namespace ghost
 					COUT << "Best satisfaction error so far (in an optimization problem). Before: " << data.best_sat_error << ", now: " << data.current_sat_error << "\n";
 #endif
 					data.best_sat_error = data.current_sat_error;
+
 					std::transform( model.variables.begin(),
 					                model.variables.end(),
 					                final_solution.begin(),
 					                [&](auto& var){ return var.get_value(); } );
 				}
-				else
-					if( data.is_optimization && data.current_sat_error == 0.0 && data.best_opt_cost > data.current_opt_cost )
-					{
+
+				if( data.is_optimization && data.current_sat_error == 0.0 && data.best_opt_cost > data.current_opt_cost )
+				{
 #if defined GHOST_TRACE
-						COUT << "Best objective function value so far. Before: " << data.best_opt_cost << ", now: " << data.current_opt_cost << "\n";
+					COUT << "Best objective function value so far. Before: " << data.best_opt_cost << ", now: " << data.current_opt_cost << "\n";
 #endif
-						data.best_opt_cost = data.current_opt_cost;
-						std::transform( model.variables.begin(),
-						                model.variables.end(),
-						                final_solution.begin(),
-						                [&](auto& var){ return var.get_value(); } );
-					}
+					data.best_opt_cost = data.current_opt_cost;
+					std::transform( model.variables.begin(),
+					                model.variables.end(),
+					                final_solution.begin(),
+					                [&](auto& var){ return var.get_value(); } );
+				}
 
 				elapsed_time = std::chrono::steady_clock::now() - start;
 			} // while loop
