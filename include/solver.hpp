@@ -442,20 +442,22 @@ namespace ghost
 			* Initialization *
 			******************/
 			_number_variables = _model_builder.fake_building_and_count_variables();
-
-			// Results and statistics of a previous call - if any - must not leak into this one.
-			_best_sat_error = std::numeric_limits<double>::max();
-			_best_opt_cost = std::numeric_limits<double>::max();
-			_cost_before_postprocess = std::numeric_limits<double>::max();
-			_restarts_total = 0;
-			_resets_total = 0;
-			_local_moves_total = 0;
-			_search_iterations_total = 0;
-			_local_minimum_total = 0;
-			_plateau_moves_total = 0;
-			_plateau_force_trying_another_variable_total = 0;
-
 			_options = options;
+
+			// Results and statistics of a previous call - if any, and if not from a resumed computation - must not leak into this one.
+			if( !_options.resume_search )
+			{
+				_best_sat_error = std::numeric_limits<double>::max();
+				_best_opt_cost = std::numeric_limits<double>::max();
+				_cost_before_postprocess = std::numeric_limits<double>::max();
+				_restarts_total = 0;
+				_resets_total = 0;
+				_local_moves_total = 0;
+				_search_iterations_total = 0;
+				_local_minimum_total = 0;
+				_plateau_moves_total = 0;
+				_plateau_force_trying_another_variable_total = 0;
+			}
 
 			if( _options.tabu_time_local_min < 0 )
 				_options.tabu_time_local_min = std::max( std::min( 5, static_cast<int>( _number_variables ) - 1 ), static_cast<int>( std::ceil( _number_variables / 5 ) ) ) + 1;
@@ -526,6 +528,12 @@ namespace ghost
 				SearchUnit search_unit( _model_builder.build_model(),
 				                        _options );
 #endif
+
+				// resume_search: start from the candidate returned by the previous call, if any.
+				if( _options.resume_search && static_cast<int>( _model.variables.size() ) == _number_variables )
+					for( int i = 0 ; i < _number_variables ; ++i )
+						search_unit.variables_at_start[i].set_value( _model.variables[i].get_value() );
+				
 				is_optimization = search_unit.data.is_optimization;
 				std::future<bool> unit_future = search_unit.solution_found.get_future();
 
@@ -583,6 +591,9 @@ namespace ghost
 					units.emplace_back( _model_builder.build_model(),
 					                    _options );
 #endif
+					if( _options.resume_search && static_cast<int>( _model.variables.size() ) == _number_variables )
+						for( int v = 0 ; v < _number_variables ; ++v )
+							units.back().variables_at_start[v].set_value( _model.variables[v].get_value() );
 				}
 
 				is_optimization = units[0].data.is_optimization;
