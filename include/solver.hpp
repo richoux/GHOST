@@ -443,6 +443,18 @@ namespace ghost
 			******************/
 			_number_variables = _model_builder.fake_building_and_count_variables();
 
+			// Results and statistics of a previous call - if any - must not leak into this one.
+			_best_sat_error = std::numeric_limits<double>::max();
+			_best_opt_cost = std::numeric_limits<double>::max();
+			_cost_before_postprocess = std::numeric_limits<double>::max();
+			_restarts_total = 0;
+			_resets_total = 0;
+			_local_moves_total = 0;
+			_search_iterations_total = 0;
+			_local_minimum_total = 0;
+			_plateau_moves_total = 0;
+			_plateau_force_trying_another_variable_total = 0;
+
 			_options = options;
 
 			if( _options.tabu_time_local_min < 0 )
