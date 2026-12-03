@@ -69,9 +69,9 @@ namespace ghost
 		/*
 		 * Inline method returning the domain.
 		 *
-		 * \return The vector of integers composing the domain.
+		 * \return The constant reference of the vector of integers composing the domain.
 		 */
-		inline std::vector<int> get_full_domain_of_variable( int var_id ) const { return domains[ _domain_of_variable.at( var_id ) ]; }
+		inline const std::vector<int>& get_full_domain_of_variable( int var_id ) const { return domains[ _domain_of_variable.at( var_id ) ]; }
 
 		/*
 		 * Method returning the range of values

@@ -79,15 +79,18 @@ void ErrorProjectionCulpritSearch::compute_variable_errors_on_constraint( const 
 				if( model.get_domain_size_of_variable( variable_id ) == 2 )
 				{
 					auto range = model.get_full_domain_of_variable( variable_id );
-					range.erase( std::find( range.begin(), range.end(), model.variables[ variable_id ].get_value() ) );
-					next_value = range[0];
+
+					if( range[1] == model.variables[ variable_id ].get_value() )
+						next_value = range[0];
+					else
+						next_value = range[1];
 				
 					current_errors[ variable_id ] =	constraint->simulate_delta( std::vector<int>{variable_id}, std::vector<int>{next_value} );
 				}
 				else
 				{
 					current_errors[ variable_id ] =	constraint->simulate_delta( std::vector<int>{variable_id}, std::vector<int>{model.variables[ variable_id ].get_value()} );
-				}				
+				}
 			}
 		}
 		
