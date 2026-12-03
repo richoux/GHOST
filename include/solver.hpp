@@ -968,6 +968,11 @@ namespace ghost
 			}
 
 			prefiltering( domains );
+
+			// In the rare case where we have at least a unary constraint rejecting every value of a variable,
+			// thus there are no solutions and prefiltering(domains) will make at least one domain empty
+			if( std::any_of( domains.cbegin(), domains.cend(), []( const auto& domain ){ return domain.empty(); } ) )
+				return false;
 			
 			for( int value : domains[0] )
 			{
