@@ -187,6 +187,11 @@ namespace ghost
 						COUT << "\nPrevious error: " << data.best_sat_error << ", now: " << best_sat_error_so_far << "\n\n";
 #endif
 						data.best_sat_error = best_sat_error_so_far;
+						std::transform( model.variables.begin(),
+						                model.variables.end(),
+						                final_solution.begin(),
+						                [&](auto& var){ return var.get_value(); } );
+
 					}
 					for( int i = 0 ; i < data.number_variables ; ++i )
 						best_values[ i ] = model.variables[ i ].get_value();
