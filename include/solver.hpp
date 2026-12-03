@@ -971,9 +971,28 @@ namespace ghost
 
 			// In the rare case where we have at least a unary constraint rejecting every value of a variable,
 			// thus there are no solutions and prefiltering(domains) will make at least one domain empty
-			if( std::any_of( domains.cbegin(), domains.cend(), []( const auto& domain ){ return domain.empty(); } ) )
+			if( std::any_of( domains.cbegin(), domains.cend(), []( const auto& domain ){ return domain.empty(); } ) ) [[unlikely]]
 				return false;
-			
+
+			// Single-variable model: only unary constraints can exist, and they have been applied
+			// by prefiltering(). Every remaining value is a solution.
+			// This is to avoid the complete_search recursive call, that will assume that more than one variable exists,
+			// with lines such as "next_var = index_v + 1"
+			if( _model.variables.size() == 1 ) [[unlikely]]
+			{
+				for( int value : domains[0] )
+				{
+					_model.variables[0].set_value( value );
+					double cost = _model.objective->cost();
+					if( _model.objective->is_maximization() )
+						cost = -cost;
+
+					final_costs.push_back( cost );
+					final_solutions.emplace_back( std::vector<int>{ value } );
+				}
+				return !domains[0].empty(); // should be always true, but just in case
+			}
+
 			for( int value : domains[0] )
 			{
 				_model.variables[0].set_value( value );
@@ -1003,7 +1022,7 @@ namespace ghost
 
 			// need to reassigned the variables value to solutions one by one
 			//std::cout << _options.print->print_candidate( _model.variables ).str();
-			return solutions_exist;			
+			return solutions_exist;
 		}
 
 		/*!
