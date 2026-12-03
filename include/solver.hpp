@@ -672,12 +672,22 @@ namespace ghost
 				elapsed_time = std::chrono::steady_clock::now() - start_search;
 				chrono_search = elapsed_time.count();
 
+				// Ask every thread to stop and wait for them before reading their data.
+				for( int i = 0 ; i < _options.number_threads ; ++i )
+					units.at(i).stop_search();
+
+				for( auto& thread: unit_threads )
+				{
+#if defined GHOST_TRACE
+					std::cout << "Joining and terminating thread number " << thread.get_id() << "\n";
+#endif
+					thread.join();
+				}
+
 				// Collect all interesting data before terminating threads.
 				// Stats first...
 				for( int i = 0 ; i < _options.number_threads ; ++i )
 				{
-					units.at(i).stop_search();
-
 					_restarts_total += units.at(i).data.restarts;
 					_resets_total += units.at(i).data.resets;
 					_local_moves_total += units.at(i).data.local_moves;
@@ -746,14 +756,6 @@ namespace ghost
 					_error_projection_algorithm = units.at( best_non_solution ).error_projection_algorithm->get_name();
 					
 					_model = std::move( units.at( best_non_solution ).transfer_model() );
-				}
-
-				for( auto& thread: unit_threads )
-				{
-#if defined GHOST_TRACE
-					std::cout << "Joining and terminating thread number " << thread.get_id() << "\n";
-#endif
-					thread.join();
 				}
 			}
 
