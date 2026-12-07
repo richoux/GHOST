@@ -45,7 +45,7 @@ The main `GHOST` solver implements Adaptive Search, a constraint-based local sea
 
 The architecture separates problem models from search, rooted in the philosophy of the "holy grail" of Constraint Programming: "The user states the problem, the computer solves it" [@freuder1997]. A model defines variables and domains, constraints, and an optional objective. Satisfaction and optimization share these abstractions, and permutation and non-permutation representations are supported.
 
-In addition to the constraint-based local search solver, a simple, complete solver based on depth-first search with AC3 filtering, was later added to enumerate all solutions of an instance. This was motivated by the AI agent playing the board game *boop.* on an Android app, where enumeration was needed within Monte Carlo Tree Search [@richoux2025boop]. This simple complete solver can avoid complex backtrackings since it aims for finding all solutions, so if a computation leads to a dead-end, no real backtrack management is necessary: the solver simply continues its depth-first search via recursive calls, without the need of managing variables' state. The framework's evolution is documented in its [change log](https://github.com/richoux/GHOST/blob/master/ChangeLog.md).
+In addition to the constraint-based local search solver, a simple, complete solver based on depth-first search with Arc Consistency 3 (AC-3) filtering was later added to enumerate all solutions of an instance. This was motivated by the AI agent playing the board game *boop.* on an Android app, where enumeration was needed within Monte Carlo Tree Search [@richoux2025boop]. This simple complete solver can avoid complex backtrackings since it aims for finding all solutions, so if a computation leads to a dead-end, no real backtrack management is necessary: the solver simply continues its depth-first search via recursive calls, without the need of managing variables' state. The framework's evolution is documented in its [change log](https://github.com/richoux/GHOST/blob/master/ChangeLog.md).
 
 `GHOST` is built with CMake and distributed under GNU GPL v3. The repository includes installation instructions for GNU/Linux, macOS, and Windows, tutorials, an introduction to constraint programming, Doxygen API documentation, automated tests, continuous integration, releases, a PDF cheat sheet, and a 30-minute introductory video [@ghost_software; @ghost_video]. A separate repository provides executable benchmarks [@ghost_benchmarks].
 
@@ -59,7 +59,7 @@ The software has subsequently enabled research on decision making under uncertai
 
 # AI usage disclosure
 
-Microsoft 365 Copilot was used to prepare and revise this manuscript from the repositories, JOSS guidance, bibliographic sources, and information supplied by the author. The author reviewed the text and remains responsible for it. No generative AI was used to produce the `GHOST` source code or documentation.
+Microsoft 365 Copilot was used to prepare a skeleton of this manuscript and to revise it from the repositories, JOSS guidance, bibliographic sources, and information supplied by the author. The author reviewed, completed and modify the text and remains responsible for it. The authors also read (or wrote) all cited papers, and is the source of every claim present in this paper.  No generative AI was used to produce the `GHOST` source code or documentation.
 
 # Acknowledgements
 
