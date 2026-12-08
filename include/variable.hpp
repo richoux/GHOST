@@ -55,11 +55,14 @@ namespace ghost
 	 */
 	class Variable final
 	{
-		friend class VariableTest;
 		friend class SearchUnit;
 		friend class ModelBuilder;
 		friend class Constraint;
 
+		// For unit tests
+		friend class VariableTest;
+		friend class ModelTest;
+		
 		int _id; // Unique ID integer
 		std::string _name;	// String to give a name to the variable, helpful to debug/trace.
 		int	_current_value;	// Current value assigned to the variable.

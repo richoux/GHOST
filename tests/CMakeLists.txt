@@ -49,7 +49,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/bin)
 ################################
 # Add tests cpp file
 add_executable( test_variable src/test_variable.cpp )
-
+add_executable( test_model src/test_model.cpp )
 
 if(APPLE)
 	find_package(gtest REQUIRED)
@@ -69,16 +69,21 @@ if(APPLE)
 
 	if("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
 		target_link_libraries(test_variable ${GTEST_LIBRARIES} ${GHOST_LIBRARY_DEBUG} Threads::Threads)
+		target_link_libraries(test_model ${GTEST_LIBRARIES} ${GHOST_LIBRARY_DEBUG} Threads::Threads)
 	else()
 		target_link_libraries(test_variable ${GTEST_LIBRARIES} ${GHOST_LIBRARY_RELEASE} Threads::Threads)
+		target_link_libraries(test_model ${GTEST_LIBRARIES} ${GHOST_LIBRARY_RELEASE} Threads::Threads)
 	endif()
 else()	
 	if("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
 		target_link_libraries(test_variable gtest ghostd Threads::Threads)
+		target_link_libraries(test_model gtest ghostd Threads::Threads)
 	else()
 		target_link_libraries(test_variable gtest ghost Threads::Threads)
+		target_link_libraries(test_model gtest ghost Threads::Threads)
 	endif()
 endif()
 	
 enable_testing()
 add_test( NAME Test_Variable COMMAND test_variable WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/bin )
+add_test( NAME Test_Model COMMAND test_model WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/bin )

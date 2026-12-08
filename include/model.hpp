@@ -42,6 +42,9 @@ namespace ghost
 {
 	struct Model final
 	{
+		// For unit tests
+		friend class ModelTest;
+
 	private:
 		std::map<int, int> _domain_of_variable; // map<var id, domain index>
 
@@ -92,15 +95,15 @@ namespace ghost
 		/*
 		 * Inline method returning the minimal value in the variable's domain.
 		 *
-		 * \return The minimal value in the domain, in constant time.
+		 * \return The minimal value in the domain.
 		 */
-		inline int get_domain_min_value_of_variable( int var_id ) const { return *domains[ _domain_of_variable.at( var_id ) ].begin(); }
+		inline int get_domain_min_value_of_variable( int var_id ) const { const auto& domain = domains[ _domain_of_variable.at( var_id ) ]; return *std::min_element( domain.begin(), domain.end() ); }
 
 		/*
 		 * Inline method returning the maximal value in the variable's domain.
 		 *
-		 * \return The maximal value in the domain, in constant time.
+		 * \return The maximal value in the domain.
 		 */
-		inline int get_domain_max_value_of_variable( int var_id ) const { return *domains[ _domain_of_variable.at( var_id ) ].rend(); }
+		inline int get_domain_max_value_of_variable( int var_id ) const { const auto& domain = domains[ _domain_of_variable.at( var_id ) ]; return *std::max_element( domain.begin(), domain.end() ); }
 	};
 }

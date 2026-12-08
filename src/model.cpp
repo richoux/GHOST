@@ -27,6 +27,8 @@
  * along with GHOST. If not, see http://www.gnu.org/licenses/.
  */
 
+#include <cassert>
+
 #include "model.hpp"
 
 using ghost::Model;
@@ -49,72 +51,69 @@ Model::Model( std::vector<Variable>&& moved_variables,
 
 std::vector<int> Model::get_partial_domain_of_variable( int var_id, int range ) const
 {
+	assert( range > 1 );
+	
 	auto domain = get_full_domain_of_variable( var_id );
 	
 	if( range >= static_cast<int>( domain.size() ) )
 		return domain;
 	else
-		if( range <= 0 )
-			return std::vector<int>{};
-		else
+	{
+		std::vector<int> partial_domain( range );
+
+		// [---xxxIxxx-]
+		//        |
+		//        ^
+		//      index
+		int index = std::distance( domain.cbegin(), std::find( domain.cbegin(), domain.cend(), variables[ var_id ].get_value() ) );
+		int start_position = index - static_cast<int>( range / 2 );
+
+		if( start_position >= 0 )
 		{
-			std::vector<int> partial_domain( range );
-
 			// [---xxxIxxx-]
-			//        |
-			//        ^
-			//      index
-			int index = std::distance( domain.cbegin(), std::find( domain.cbegin(), domain.cend(), variables[ var_id ].get_value() ) );
-			int start_position = index - static_cast<int>( range / 2 );
-
-			if( start_position >= 0 )
+			//     |
+			//     ^
+			// start_position
+			if( index + static_cast<int>( range / 2 ) < static_cast<int>( domain.size() ) )
 			{
-				// [---xxxIxxx-]
-				//     |
-				//     ^
-				// start_position
-				if( index + ( range - static_cast<int>( range / 2 ) ) <= static_cast<int>( domain.size() ) )
-				{
-					std::copy( domain.begin() + start_position,
-					           domain.begin() + start_position + range,
-					           partial_domain.begin() );
-				}
-				// [xx----xxxIx]
-				//   |
-				//   ^
-				// end_position
-				else
-				{
-					int end_position = index + ( range - static_cast<int>( range / 2 ) ) - static_cast<int>( domain.size() );
-					std::copy( domain.begin(),
-					           domain.begin() + end_position,
-					           partial_domain.begin() );
-
-					std::copy( domain.begin() + start_position,
-					           domain.end(),
-					           partial_domain.begin() + end_position );
-				}
+				std::copy( domain.begin() + start_position,
+				           domain.begin() + start_position + range,
+				           partial_domain.begin() );
 			}
-			// [xIxxx----xx]
-			//      |    |
-			//      |    ^
-			//      | start_position
-			//      ^
-			//  end_position
+			// [xx----xxxIx]
+			//   |
+			//   ^
+			// end_position
 			else
 			{
-				int end_position = index + ( range - static_cast<int>( range / 2 ) );
-				// Remember: start_position is negative here
-				start_position += static_cast<int>( domain.size() );
-				std::copy( domain.begin(),
-				           domain.begin() + end_position,
-				           partial_domain.begin() );
-
+				int end_position = index + static_cast<int>( range / 2 ) - static_cast<int>( domain.size() );
 				std::copy( domain.begin() + start_position,
 				           domain.end(),
-				           partial_domain.begin() + end_position );
+				           partial_domain.begin() );
+				std::copy( domain.begin(),
+				           domain.begin() + end_position + 1,
+				           partial_domain.begin() + ( range - ( end_position + 1 ) ) );
 			}
-
-			return partial_domain;
 		}
+		// [xIxxx----xx]
+		//      |    |
+		//      |    ^
+		//      | start_position
+		//      ^
+		//  end_position
+		else
+		{
+			int end_position = index + static_cast<int>( range / 2 );
+			// Remember: start_position is negative here
+			start_position += static_cast<int>( domain.size() );
+			std::copy( domain.begin() + start_position,
+			           domain.end(),
+			           partial_domain.begin() );
+			std::copy( domain.begin(),
+			           domain.begin() + end_position + 1,
+			           partial_domain.begin() + ( static_cast<int>( domain.size() ) - start_position ) );
+		}
+
+		return partial_domain;
+	}
 }
