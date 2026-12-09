@@ -54,7 +54,8 @@ LinearEquationG::LinearEquationG( const std::vector<Variable>& variables, double
 double LinearEquationG::compute_error( double sum ) const
 {
 	double equals = 0.0;
-	if( rhs == sum )
+	// comparison with relative tolerance 1e-9, replacing "if( rhs == sum ), to capture floating approximation errors"
+	if( std::abs( rhs - sum ) <= 1e-9 * std::max( 1.0, std::abs( rhs ) ) ) 
 		equals = 1.0;
 		
 	return std::max( 0.0, rhs - sum ) + equals;
