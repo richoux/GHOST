@@ -2,6 +2,7 @@ cmake_minimum_required (VERSION 3.15)
 project (ghost_tests)
 
 set( CMAKE_VERBOSE_MAKEFILE on )
+set(CMAKE_CXX_EXTENSIONS OFF) # prevents cmake compiling with -std=gnu++20 on GNU/Linux instead of a more portable -std=c++20
 
 # require a C++20-capable compiler
 include(CheckCXXCompilerFlag)
