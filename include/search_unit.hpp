@@ -838,10 +838,12 @@ namespace ghost
 				/********************************
 				 * 2. Choice of their new value *
 				 ********************************/
-				// Can we erase an element by "mistake" if we use the Antidote's variable heuristic? Is it a big deal?
-				auto ref = std::find( variable_candidates.begin(), variable_candidates.end(), static_cast<double>( variable_to_change ) );
-				if( ref != variable_candidates.end() )
-					variable_candidates.erase( ref );
+				if( variable_heuristic->get_name().compare( "Antidote Search" ) != 0 )
+				{
+					auto ref = std::find( variable_candidates.begin(), variable_candidates.end(), static_cast<double>( variable_to_change ) );
+					if( ref != variable_candidates.end() )
+						variable_candidates.erase( ref );
+				}
 				
 				// So far, we consider full domains only.
 				auto domain_to_explore = model.get_full_domain_of_variable( variable_to_change );
