@@ -460,7 +460,7 @@ namespace ghost
 			}
 
 			if( _options.tabu_time_local_min < 0 )
-				_options.tabu_time_local_min = std::max( std::min( 5, static_cast<int>( _number_variables ) - 1 ), static_cast<int>( std::ceil( _number_variables / 5 ) ) ) + 1;
+				_options.tabu_time_local_min = std::max( std::min( 5, static_cast<int>( _number_variables ) - 1 ), static_cast<int>( _number_variables ) / 5 ) + 1;
 			  //_options.tabu_time_local_min = std::max( 2, _tabu_threshold ) );
 
 			if( _options.tabu_time_selected < 0 )
