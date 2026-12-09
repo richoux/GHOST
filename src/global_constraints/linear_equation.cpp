@@ -38,12 +38,14 @@ using ghost::global_constraints::LinearEquation;
 LinearEquation::LinearEquation( const std::vector<int>& variables_index, double rhs, const std::vector<double>& coefficients )
 	: Constraint( variables_index ),
 	  _coefficients( coefficients ),
+	  _current_sum( 0.0 ),
 	  rhs( rhs )
 { }
 
 LinearEquation::LinearEquation( const std::vector<Variable>& variables, double rhs, const std::vector<double>& coefficients )
 	: Constraint( variables ),
 	  _coefficients( coefficients ),
+	  _current_sum( 0.0 ),
 	  rhs( rhs )
 { }
 
