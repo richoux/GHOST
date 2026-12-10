@@ -76,6 +76,11 @@ namespace ghost
 		int _id; // Unique ID integer
 		mutable bool _is_optional_delta_error_defined; // Boolean telling if optional_delta_error() is overrided or not.
 
+		// Temporary variables, to avoid allocating things during solving
+		mutable double _tmp_double;
+		mutable double _tmp_int1;
+		mutable double _tmp_int2;
+		
 		struct nanException : std::exception
 		{
 			std::vector<Variable*> ptr_variables;
@@ -148,14 +153,24 @@ namespace ghost
 		// Compute the delta error of the current assignment, giving a vector of variables index and their candidate values.
 		// Calling optional_delta_error after making the conversion of variables index.
 		// Getting sure the delta error does give a nan, rise an exception otherwise.
-		double delta_error( const std::vector<int>& variables_index, const std::vector<int>& candidate_values ) const;
+		// double delta_error( const std::vector<int>& variables_index, const std::vector<int>& candidate_values ) const;
+		double delta_error( int variable1_index, int candidate_value1, int variable2_index, int candidate_value2, bool is_permutation ) const;
 
 		// To simulate the error delta between the current configuration and the candidate configuration.
 		// This calls delta_error() if the user overrided it, otherwise it makes the simulation 'by hand' and calls error()
-		double simulate_delta( const std::vector<int>& variables_index, const std::vector<int>& candidate_values );
+		// double simulate_delta( const std::vector<int>& variables_index, const std::vector<int>& candidate_values );
+		double simulate_delta( int variable1_index, int candidate_value1, int variable2_index, int candidate_value2, bool is_permutation );
+		inline double simulate_delta( int variable1_index, int candidate_value1, int variable2_index, int candidate_value2 )
+		{
+			return simulate_delta( variable1_index, candidate_value1, variable2_index, candidate_value2, true );
+		}
+		inline double simulate_delta( int variable_index, int candidate_value )
+		{
+			return simulate_delta( variable_index, candidate_value, 0, 0, false );
+		}
 
 		// Return ids of variable objects in _variables.
-		inline std::vector<int> get_variable_ids() const { return _variables_index; }
+		inline const std::vector<int>& get_variable_ids() const { return _variables_index; }
 
 		inline void update( int index, int new_value ) { conditional_update_data_structures( _variables, _variables_position[ index ], new_value ); }
 
@@ -238,7 +253,8 @@ namespace ghost
 		 * variables.
 		 * \exception Throws an exception if the computed value is NaN.
 		 */
-		virtual double optional_delta_error( const std::vector<Variable*>& variables, const std::vector<int>& indexes, const std::vector<int>& candidate_values ) const;
+		// virtual double optional_delta_error( const std::vector<Variable*>& variables, const std::vector<int>& indexes, const std::vector<int>& candidate_values ) const;
+		virtual double optional_delta_error( const std::vector<Variable*>& variables, int var_index, int candidate_value ) const;
 
 		/*!
 		 * Update user-defined data structures in the constraint.

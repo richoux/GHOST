@@ -74,7 +74,8 @@ double AllDifferent::required_error( const std::vector<Variable*>& variables ) c
 	return counter;
 }
 
-double AllDifferent::optional_delta_error( const std::vector<Variable*>& variables, const std::vector<int>& variable_indexes, const std::vector<int>& candidate_values ) const
+// TODO
+double AllDifferent::optional_delta_error( const std::vector<Variable*>& variables, int variable_index, int candidate_value ) const
 {
 	double diff = 0.0;
 	auto copy_count( _count );

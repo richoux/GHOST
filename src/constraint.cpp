@@ -39,14 +39,20 @@ Constraint::Constraint( const std::vector<int>& variables_index )
 	: _variables_index( variables_index ),
 	  _current_error( std::numeric_limits<double>::max() ),
 	  _id( 0 ),
-	  _is_optional_delta_error_defined( true )
+	  _is_optional_delta_error_defined( true ),
+	  _tmp_double(0.0),
+	  _tmp_int1(0),
+	  _tmp_int2(0)
 { }
 
 Constraint::Constraint( const std::vector<Variable>& variables )
 	: _variables_index( std::vector<int>( variables.size() ) ),
 	  _current_error( std::numeric_limits<double>::max() ),
 	  _id( 0 ),
-	  _is_optional_delta_error_defined( true )
+	  _is_optional_delta_error_defined( true ),
+	  _tmp_double(0.0),
+	  _tmp_int1(0),
+	  _tmp_int2(0)
 {
 	std::transform( variables.begin(),
 	                variables.end(),
@@ -56,58 +62,62 @@ Constraint::Constraint( const std::vector<Variable>& variables )
 
 double Constraint::error() const
 {
-	double value = required_error( _variables );
-	if( std::isnan( value ) )
+	_tmp_double = required_error( _variables );
+	if( std::isnan( _tmp_double ) )
 		throw nanException( _variables );
-	if( value < 0 )
+	if( _tmp_double < 0 )
 		throw negativeException( _variables );
-	return value;
+	return _tmp_double;
 }
 
-double Constraint::delta_error( const std::vector<int>& variables_index, const std::vector<int>& new_values ) const
+double Constraint::delta_error( int variable1_index, int candidate_value1, int variable2_index, int candidate_value2, bool consider_two_variables ) const
 {
-	std::vector<int> variables_index_within_constraint( variables_index.size() );
-	std::transform( variables_index.begin(),
-	                variables_index.end(),
-	                variables_index_within_constraint.begin(),
-	                [&]( auto index ){ return _variables_position.at( index ); } );
-
-	double value = optional_delta_error( _variables, variables_index_within_constraint, new_values );
-	if( std::isnan( value ) )
+	_tmp_int1 = _variables_position.at( variable1_index );
+	_tmp_double = optional_delta_error( _variables, _tmp_int1, candidate_value1 );
+	if( consider_two_variables )
+	{
+		_tmp_int2 = _variables_position.at( variable2_index );
+		_tmp_double = optional_delta_error( _variables, _tmp_int2, candidate_value2 );
+	}
+	
+	if( std::isnan( _tmp_double ) )
 	{
 		std::vector<ghost::Variable> changed_variables;
 		for( auto& var: _variables )
 			changed_variables.emplace_back( *var );
 
-		for( int i = 0 ; i < static_cast<int>( new_values.size() ) ; ++i )
-			changed_variables[ variables_index_within_constraint[i] ].set_value( new_values[i] );
+		changed_variables[ _tmp_int1 ].set_value( candidate_value1 );
+		if( consider_two_variables )
+			changed_variables[ _tmp_int2 ].set_value( candidate_value2 );
+
 		throw nanException( changed_variables );
 	}
-	return value;
+	return _tmp_double;
 }
 
-double Constraint::simulate_delta( const std::vector<int>& variables_index, const std::vector<int>& new_values )
+double Constraint::simulate_delta( int variable1_index, int candidate_value1, int variable2_index, int candidate_value2, bool consider_two_variables );
 {
 	if( _is_optional_delta_error_defined ) [[likely]]
 	{
-		return delta_error( variables_index, new_values );
+		return delta_error( variable1_index, candidate_value1, variable2_index, candidate_value2, consider_two_variables );
 	}
 	else
 	{
-		std::vector<int> backup_values( new_values.size() );
-
-		for( int i = 0 ; i < static_cast<int>( new_values.size() ) ; ++i )
+		_tmp_int1 = _variables[ _variables_position[ variable1_index ] ]->get_value();
+		_variables[ _variables_position[ variable1_index ] ]->set_value( candidate_value1 );
+		if( consider_two_variables )
 		{
-			backup_values[ i ] = _variables[ _variables_position[ variables_index[i] ] ]->get_value();
-			_variables[ _variables_position[ variables_index[i] ] ]->set_value( new_values[i] );
+			_tmp_int2 = _variables[ _variables_position[ variable2_index ] ]->get_value();
+			_variables[ _variables_position[ variable2_index ] ]->set_value( candidate_value2 );
 		}
+			
+		_tmp_double = this->error();
+		
+		_variables[ _variables_position[ variable1_index ] ]->set_value( _tmp_int1 );
+		if( consider_two_variables )
+			_variables[ _variables_position[ variable1_index ] ]->set_value( _tmp_int2 );
 
-		auto error = this->error();
-
-		for( int i = 0 ; i < static_cast<int>( new_values.size() ) ; ++i )
-			_variables[ _variables_position[ variables_index[i] ] ]->set_value( backup_values[i] );
-
-		return error - _current_error;
+		return _tmp_double - _current_error;
 	}
 }
 
@@ -116,7 +126,7 @@ bool Constraint::has_variable( int var_id ) const
 	return _variables_position.count( var_id ) > 0;
 }
 
-double Constraint::optional_delta_error( const std::vector<Variable*>& variables, const std::vector<int>& indexes, const std::vector<int>& candidate_values ) const
+double Constraint::optional_delta_error( const std::vector<Variable*>& variables, int var_index, int candidate_value ) const
 {
 	_is_optional_delta_error_defined = false;
 	throw deltaErrorNotDefinedException();
