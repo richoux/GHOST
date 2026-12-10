@@ -5,6 +5,11 @@ set(CMAKE_VERBOSE_MAKEFILE on)
 cmake_policy(SET CMP0054 NEW)
 cmake_policy(SET CMP0091 NEW)
 
+# The solver search loop is header-only: build user programs with optimisation unless told otherwise.
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+
 # compilation features
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_EXTENSIONS OFF) # prevents cmake compiling with -std=gnu++20 on GNU/Linux instead of a more portable -std=c++20

@@ -3,6 +3,11 @@ project (ghost_tutorial_wiki)
 
 set( CMAKE_VERBOSE_MAKEFILE on )
 
+# The solver search loop is header-only: build user programs with optimisation unless told otherwise.
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+
 # require a C++20-capable compiler
 include(CheckCXXCompilerFlag)
 CHECK_CXX_COMPILER_FLAG("-std=c++20" COMPILER_SUPPORTS_CXX20)
