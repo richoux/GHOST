@@ -57,20 +57,3 @@ double LinearEquation::required_error( const std::vector<Variable*>& variables )
 
 	return compute_error( _current_sum );
 }
-
-double LinearEquation::optional_delta_error( const std::vector<Variable*>& variables,
-                                             const std::vector<int>& variable_indexes,
-                                             const std::vector<int>& candidate_values ) const
-{
-	double sum = _current_sum;
-
-	for( size_t i = 0 ; i < variable_indexes.size(); ++i )
-		sum += ( _coefficients[ variable_indexes[i] ] * ( candidate_values[ i ] - variables[ variable_indexes[i] ]->get_value() ) );
-	
-	return compute_error( sum ) - get_current_error();
-} 
-
-void LinearEquation::conditional_update_data_structures( const std::vector<Variable*>& variables, int variable_index, int new_value ) 
-{
-	_current_sum += _coefficients[ variable_index ] * ( new_value - variables[ variable_index ]->get_value() );
-}

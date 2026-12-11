@@ -49,38 +49,28 @@ double AllEqual::required_error( const std::vector<Variable*>& variables ) const
 	_count.clear();
 	
 	for( auto v : variables )
-		if( _count.find( v->get_value() ) == _count.end() )
+		if( !_count.contains( v->get_value() ) )
 			_count[ v->get_value() ] = 1;
 		else
-			_count[ v->get_value() ] = _count[ v->get_value() ] + 1;
+			++_count[ v->get_value() ];
 
-	auto max = std::max_element( _count.begin(), _count.end(), [](const auto& c1, const auto& c2){ return c1.second < c2.second; } );
+	_max_count_element = *( std::max_element( _count.begin(), _count.end(), [](const auto& c1, const auto& c2){ return c1.second < c2.second; } ) );
 
-	return static_cast<double>( variables.size() ) - max->second;
+	return static_cast<double>( variables.size() - _max_count_element.second );
 }
 
-double AllEqual::optional_delta_error( const std::vector<Variable*>& variables, const std::vector<int>& variable_indexes, const std::vector<int>& candidate_values ) const
+double AllEqual::optional_delta_error( const std::vector<Variable*>& variables, int variable_index, int candidate_value ) const
 {
-	// Warning: we may have several values with the same maximal count. How to handle that in a smart way?
-
-	auto copy_count( _count );
-	auto max = std::max_element( _count.begin(), _count.end(), [](const auto& c1, const auto& c2){ return c1.second < c2.second; } );
-
-	//int number_substraction = std::count( variable_indexes.begin(), variable_indexes.end(), [&](const auto& i){ return variables[ i ]->get_value() == max->first; } );
-	//int number_addition = std::count( candidate_values.begin(), candidate_values.end(), [&](const int v){ return v == max->first; } );
+	_delta = 0.0;
+	_max_count_element = *( std::max_element( _count.begin(), _count.end(), [](const auto& c1, const auto& c2){ return c1.second < c2.second; } ) );
 	
-	for( int i = 0 ; i < static_cast<int>( variable_indexes.size() ) ; ++i )
-	{
-		copy_count[ variables[ variable_indexes[ i ] ]->get_value() ] = copy_count[ variables[ variable_indexes[ i ] ]->get_value() ] - 1;
-		if( copy_count.count( candidate_values[ i ] ) == 0 )
-			copy_count[ candidate_values[ i ] ] = 1;
-		else
-			copy_count[ candidate_values[ i ] ] = copy_count[ candidate_values[ i ] ] + 1;
-	}
+	if( _max_count_element.first == candidate_value )
+		--_delta;
 
-	auto max_bis = std::max_element( copy_count.begin(), copy_count.end(), [](const auto& c1, const auto& c2){ return c1.second < c2.second; } );
+	if( _max_count_element.first == variables[ variable_index ]->get_value() )
+		++_delta;	
 	
-	return static_cast<double>( max->second - max_bis->second );
+	return _delta;	
 }
 
 void AllEqual::conditional_update_data_structures( const std::vector<Variable*>& variables, int variable_index, int new_value )

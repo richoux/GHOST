@@ -69,13 +69,16 @@ namespace ghost
 			virtual double compute_error( double sum ) const = 0;
 
 			double required_error( const std::vector<Variable*>& variables ) const override;
-
-			double optional_delta_error( const std::vector<Variable*>& variables,
-			                             int variable_index,
-			                             int candidate_value ) const override;
-
-			void conditional_update_data_structures( const std::vector<Variable*>& variables, int variable_id, int new_value ) override;
-
+			
+			inline void conditional_update_data_structures( const std::vector<Variable*>& variables, int variable_index, int new_value ) override
+			{
+				_current_sum += _coefficients[ variable_index ] * ( new_value - variables[ variable_index ]->get_value() );
+			}
+			
+			inline double optional_delta_error( const std::vector<Variable*>& variables, int variable_index, int candidate_value ) const override
+			{
+				return compute_error( _current_sum + _coefficients[ variable_index ] * ( candidate_value - variables[ variable_index ]->get_value() ) ) - get_current_error();
+			}				
 		};
 	}
 }

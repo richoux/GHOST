@@ -95,7 +95,7 @@ double Constraint::delta_error( int variable1_index, int candidate_value1, int v
 	return _tmp_double;
 }
 
-double Constraint::simulate_delta( int variable1_index, int candidate_value1, int variable2_index, int candidate_value2, bool consider_two_variables );
+double Constraint::simulate_delta( int variable1_index, int candidate_value1, int variable2_index, int candidate_value2, bool consider_two_variables )
 {
 	if( _is_optional_delta_error_defined ) [[likely]]
 	{
@@ -105,6 +105,7 @@ double Constraint::simulate_delta( int variable1_index, int candidate_value1, in
 	{
 		_tmp_int1 = _variables[ _variables_position[ variable1_index ] ]->get_value();
 		_variables[ _variables_position[ variable1_index ] ]->set_value( candidate_value1 );
+
 		if( consider_two_variables )
 		{
 			_tmp_int2 = _variables[ _variables_position[ variable2_index ] ]->get_value();
@@ -115,7 +116,7 @@ double Constraint::simulate_delta( int variable1_index, int candidate_value1, in
 		
 		_variables[ _variables_position[ variable1_index ] ]->set_value( _tmp_int1 );
 		if( consider_two_variables )
-			_variables[ _variables_position[ variable1_index ] ]->set_value( _tmp_int2 );
+			_variables[ _variables_position[ variable2_index ] ]->set_value( _tmp_int2 );
 
 		return _tmp_double - _current_error;
 	}

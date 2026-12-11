@@ -153,17 +153,17 @@ namespace ghost
 		// Compute the delta error of the current assignment, giving a vector of variables index and their candidate values.
 		// Calling optional_delta_error after making the conversion of variables index.
 		// Getting sure the delta error does give a nan, rise an exception otherwise.
-		// double delta_error( const std::vector<int>& variables_index, const std::vector<int>& candidate_values ) const;
-		double delta_error( int variable1_index, int candidate_value1, int variable2_index, int candidate_value2, bool is_permutation ) const;
+		double delta_error( int variable1_index, int candidate_value1, int variable2_index, int candidate_value2, bool consider_two_variables ) const;
 
 		// To simulate the error delta between the current configuration and the candidate configuration.
 		// This calls delta_error() if the user overrided it, otherwise it makes the simulation 'by hand' and calls error()
-		// double simulate_delta( const std::vector<int>& variables_index, const std::vector<int>& candidate_values );
-		double simulate_delta( int variable1_index, int candidate_value1, int variable2_index, int candidate_value2, bool is_permutation );
+		double simulate_delta( int variable1_index, int candidate_value1, int variable2_index, int candidate_value2, bool consider_two_variables );
+
 		inline double simulate_delta( int variable1_index, int candidate_value1, int variable2_index, int candidate_value2 )
 		{
 			return simulate_delta( variable1_index, candidate_value1, variable2_index, candidate_value2, true );
 		}
+
 		inline double simulate_delta( int variable_index, int candidate_value )
 		{
 			return simulate_delta( variable_index, candidate_value, 0, 0, false );
@@ -246,14 +246,13 @@ namespace ghost
 		 * \param variables a const reference of the vector of raw pointers of variables in the scope
 		 * of the constraint. The solver is actually calling this method with the vector of variables
 		 * that has been given to the constructor.
-		 * \param indexes the vector of indexes of variables that are reassigned.
-		 * \param candidate_values the vector of their respective candidate values.
+		 * \param var_index the index of the reassigned variable.
+		 * \param candidate_value the new candidate value of the reassigned variable.
 		 * \return A double corresponding to the difference between the current error of the
 		 * constraint and the error one would get if the solver assigns candidate values to given
 		 * variables.
 		 * \exception Throws an exception if the computed value is NaN.
 		 */
-		// virtual double optional_delta_error( const std::vector<Variable*>& variables, const std::vector<int>& indexes, const std::vector<int>& candidate_values ) const;
 		virtual double optional_delta_error( const std::vector<Variable*>& variables, int var_index, int candidate_value ) const;
 
 		/*!
@@ -333,12 +332,12 @@ namespace ghost
 	// PureOptimization is used when no constraints have been given to the solver (ie, for pure optimization runs). 
 	class PureOptimization : public Constraint
 	{
-		double required_error( const std::vector<Variable*>& variables ) const
+		double required_error( const std::vector<Variable*>& variables ) const override
 		{
 			return 0.;
 		}
 
-		double optional_delta_error( const std::vector<Variable*>& variables, const std::vector<int>& indexes, const std::vector<int>& candidate_values ) const
+		double optional_delta_error( const std::vector<Variable*>& variables, int var_index, int candidate_value ) const override
 		{
 			return 0.;
 		}

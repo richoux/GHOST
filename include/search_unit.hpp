@@ -328,7 +328,7 @@ namespace ghost
 			for( int constraint_id = 0; constraint_id < data.number_constraints; ++constraint_id )
 				try
 				{
-					model.constraints[ constraint_id ]->optional_delta_error( model.constraints[ constraint_id ]->_variables, std::vector<int>{0}, std::vector<int>{model.variables[0].get_value()} );
+					model.constraints[ constraint_id ]->optional_delta_error( model.constraints[ constraint_id ]->_variables, 0, model.variables[0].get_value() );
 				}
 				catch( const std::exception& e )
 				{
@@ -405,19 +405,19 @@ namespace ghost
 
 								// check if the other variable also belongs to the constraint scope
 								if( model.constraints[ constraint_id ]->has_variable( variable_swap ) )
-									error += model.constraints[ constraint_id ]->simulate_delta( std::vector<int>{variable_id, variable_swap}, std::vector<int>{candidate_value, current_value} );
+									error += model.constraints[ constraint_id ]->simulate_delta( variable_id, candidate_value, variable_swap, current_value );
 								else
-									error += model.constraints[ constraint_id ]->simulate_delta( std::vector<int>{variable_id}, std::vector<int>{candidate_value} );
+									error += model.constraints[ constraint_id ]->simulate_delta( variable_id, candidate_value );
 							}
 
 							// Since we are switching the value of two variables, we need to also look at the delta error impact of changing the value of the non-selected variable
 							for( const int constraint_id : data.matrix_var_ctr.at( variable_swap ) )
 								// No need to look at constraint where variable_to_change also appears.
 								if( !constraint_checked[ constraint_id ] )
-									error += model.constraints[ constraint_id ]->simulate_delta( std::vector<int>{variable_swap}, std::vector<int>{current_value} );
+									error += model.constraints[ constraint_id ]->simulate_delta( variable_swap, current_value );
 
 							COUT << error << " ";
-						}					
+						}
 			}
 			else
 			{			
@@ -427,7 +427,7 @@ namespace ghost
 						{						
 							error = data.current_sat_error;
 							for( const int constraint_id : data.matrix_var_ctr.at( variable_id ) )
-								error += model.constraints[ constraint_id ]->simulate_delta( std::vector<int>{variable_id}, std::vector<int>{value} );
+								error += model.constraints[ constraint_id ]->simulate_delta( variable_id, value );
 							COUT << error << " ";						
 						}
 			}
@@ -860,7 +860,7 @@ namespace ghost
 						{
 							delta_errors[ candidate_value ].reserve( data.matrix_var_ctr.at( variable_to_change ).size() );
 							for( const int constraint_id : data.matrix_var_ctr.at( variable_to_change ) )
-								delta_errors[ candidate_value ].push_back( model.constraints[ constraint_id ]->simulate_delta( std::vector<int>{variable_to_change}, std::vector<int>{candidate_value} ) );
+								delta_errors[ candidate_value ].push_back( model.constraints[ constraint_id ]->simulate_delta( variable_to_change, candidate_value ) );
 						}
 						else
 							delta_errors[ candidate_value ].push_back( 0.0 );
@@ -888,19 +888,19 @@ namespace ghost
 
 								// check if the other variable also belongs to the constraint scope
 								if( model.constraints[ constraint_id ]->has_variable( variable_id ) )
-									delta_errors[ variable_id ].push_back( model.constraints[ constraint_id ]->simulate_delta( std::vector<int>{variable_to_change, variable_id},
-										                     std::vector<int>{candidate_value, current_value} ) );
+									delta_errors[ variable_id ].push_back( model.constraints[ constraint_id ]->simulate_delta( variable_to_change,
+										                     candidate_value,
+										                     variable_id,
+										                     current_value ) );
 								else
-									delta_errors[ variable_id ].push_back( model.constraints[ constraint_id ]->simulate_delta( std::vector<int>{variable_to_change},
-										                     std::vector<int>{candidate_value} ) );
+									delta_errors[ variable_id ].push_back( model.constraints[ constraint_id ]->simulate_delta( variable_to_change, candidate_value ) );
 							}
 
 							// Since we are switching the value of two variables, we need to also look at the delta error impact of changing the value of the non-selected variable
 							for( const int constraint_id : data.matrix_var_ctr.at( variable_id ) )
 								// No need to look at constraint where variable_to_change also appears.
 								if( !constraint_checked[ constraint_id ] )
-									delta_errors[ variable_id ].push_back( model.constraints[ constraint_id ]->simulate_delta( std::vector<int>{variable_id},
-										                     std::vector<int>{current_value} ) );
+									delta_errors[ variable_id ].push_back( model.constraints[ constraint_id ]->simulate_delta( variable_id, current_value ) );
 						}
 				}
 

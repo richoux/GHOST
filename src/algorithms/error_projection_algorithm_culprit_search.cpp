@@ -67,12 +67,7 @@ void ErrorProjectionCulpritSearch::compute_variable_errors_on_constraint( const 
 				previous_value = range[0];
 				next_value = range[2];
 				
-				current_errors[ variable_id ] =
-					constraint->simulate_delta( std::vector<int>{variable_id},
-					                            std::vector<int>{previous_value} )
-					+
-					constraint->simulate_delta( std::vector<int>{variable_id},
-					                            std::vector<int>{next_value} );				
+				current_errors[ variable_id ] =	constraint->simulate_delta( variable_id, previous_value )	+	constraint->simulate_delta( variable_id, next_value );				
 			}
 			else
 			{
@@ -85,11 +80,11 @@ void ErrorProjectionCulpritSearch::compute_variable_errors_on_constraint( const 
 					else
 						next_value = range[1];
 				
-					current_errors[ variable_id ] =	constraint->simulate_delta( std::vector<int>{variable_id}, std::vector<int>{next_value} );
+					current_errors[ variable_id ] =	constraint->simulate_delta( variable_id, next_value );
 				}
 				else
 				{
-					current_errors[ variable_id ] =	constraint->simulate_delta( std::vector<int>{variable_id}, std::vector<int>{model.variables[ variable_id ].get_value()} );
+					current_errors[ variable_id ] =	constraint->simulate_delta( variable_id, model.variables[ variable_id ].get_value() );
 				}
 			}
 		}

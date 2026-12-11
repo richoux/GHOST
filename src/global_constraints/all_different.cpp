@@ -46,7 +46,6 @@ double AllDifferent::binomial_with_2( int value ) const
 		return static_cast<double>( value ) * ( ( value - 1 ) / 2 );
 }
 
-
 AllDifferent::AllDifferent( const std::vector<int>& variables_index )
 	: Constraint( variables_index )
 { }
@@ -74,30 +73,10 @@ double AllDifferent::required_error( const std::vector<Variable*>& variables ) c
 	return counter;
 }
 
-// TODO
 double AllDifferent::optional_delta_error( const std::vector<Variable*>& variables, int variable_index, int candidate_value ) const
 {
-	double diff = 0.0;
-	auto copy_count( _count );
-
-	for( int i = 0 ; i < static_cast<int>( variable_indexes.size() ) ; ++i )
-	{
-		copy_count[ variables[ variable_indexes[ i ] ]->get_value() ] = copy_count[ variables[ variable_indexes[ i ] ]->get_value() ] - 1;
-		if( copy_count.count( candidate_values[ i ] ) == 0 )
-			copy_count[ candidate_values[ i ] ] = 1;
-		else
-			copy_count[ candidate_values[ i ] ] = copy_count[ candidate_values[ i ] ] + 1;
-	}
-	
-	for( int i = 0 ; i < static_cast<int>( variable_indexes.size() ) ; ++i )
-	{
-		if( _count[ variables[ variable_indexes[ i ] ]->get_value() ] != copy_count[ variables[ variable_indexes[ i ] ]->get_value() ] )
-			diff += ( binomial_with_2( copy_count[ variables[ variable_indexes[ i ] ]->get_value() ] ) - binomial_with_2( _count[ variables[ variable_indexes[ i ] ]->get_value() ] ) );
-		if( _count[ candidate_values[ i ] ] != copy_count[ candidate_values[ i ] ] )
-			diff += ( binomial_with_2( copy_count[ candidate_values[ i ] ] ) - binomial_with_2( _count[ candidate_values[ i ] ] ) );
-	}
-
-	return diff;
+	return diff_binomial_with_2_plus_one( _count.contains( candidate_value ) ? _count[ candidate_value ] : 0 )
+		+ diff_binomial_with_2_minus_one( _count[ variables[ variable_index ]->get_value() ] );
 }
 
 void AllDifferent::conditional_update_data_structures( const std::vector<Variable*>& variables, int variable_index, int new_value )

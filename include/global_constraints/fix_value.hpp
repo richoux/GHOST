@@ -48,6 +48,7 @@ namespace ghost
 		class FixValue : public Constraint
 		{
 			int _value;
+			mutable double _error;
 
 			double required_error( const std::vector<Variable*>& variables ) const override;
 			double optional_delta_error( const std::vector<Variable*>& variables,

@@ -58,6 +58,8 @@ namespace ghost
 			                                         int new_value ) override;
 
 			double binomial_with_2( int value ) const;
+			inline double diff_binomial_with_2_plus_one( int value ) const { return binomial_with_2( value + 1 ) - binomial_with_2( value ); }
+			inline double diff_binomial_with_2_minus_one( int value ) const { return binomial_with_2( value - 1 ) - binomial_with_2( value ); }
 
 		public:
 			/*!

@@ -46,6 +46,8 @@ namespace ghost
 		class AllEqual : public Constraint
 		{
 			mutable std::map<int,int> _count;
+			mutable std::pair<int,int> _max_count_element;
+			mutable double _delta;
 			
 			double required_error( const std::vector<Variable*>& variables ) const override;
 			
